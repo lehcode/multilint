@@ -210,6 +210,34 @@ When the project already has a linter's own config, multilint passes that linter
 | `toml_sort` | `[tool.tomlsort]` in `pyproject.toml` |
 | `gitleaks` | `.gitleaks.toml`, passed as `--config`; wins over `gitleaks.config` and the image's config |
 
+### Ignoring files (`.multilintignore`)
+
+Paths matched by an ignore rule are not linted. The hook skips an ignored edited file silently, before any container starts, and `lint.sh` drops ignored paths from directory walks for every check, including the grep-based security scan. A file named explicitly as the target (`lint_changed.py --run <root> <file>`, the subagent) is still linted, and `gitleaks` still scans history.
+
+Rules come from the built-in defaults (`scripts/ml_default.multilintignore`), then `<project root>/.multilintignore`; for each path the last matching rule wins, so `!openspec/` in the project file re-includes a default. The project root is the git root. Outside a repository only the defaults apply, matched against the file's full path, so `plans/` still skips `/tmp/x/plans/a.md`.
+
+The defaults ignore agent configuration and planning or specification artefacts:
+
+| Group | Patterns |
+| --- | --- |
+| Agent configuration | `**/.claude/**`, `~/.claude/`, `~/.config/opencode/`, `**/.opencode/**`, `**/.codex/**`, `~/.codex/`, `**/.cursor/**`, `**/.gemini/**`, `~/.gemini/`, `**/.windsurf/**`, `**/.continue/**`, `**/.roo/**`, `**/.kilocode/**`, `**/.clinerules/**`, `**/.aider*` |
+| Plans and specs | `**/plans/**`, `**/openspec/**`, `**/sdd/**`, `**/tdd/**`, `**/odd/**` |
+
+Syntax is a gitignore subset:
+
+| Pattern | Meaning |
+| --- | --- |
+| `# text`, blank line | Ignored |
+| `!pattern` | Re-includes what an earlier rule ignored |
+| `name/` | Directories only, and everything under them |
+| `name` (no `/`) | Any single path component, at any depth |
+| `a/b`, `/a` | Anchored to the project root |
+| `*`, `?`, `[ab]`, `[!ab]` | Within one path component |
+| `**/x`, `x/**`, `a/**/b` | Zero or more directories; everything below; any depth between |
+| `~/path` | The host home directory, matched as an absolute path whatever the project root |
+
+There are no `{a,b}` braces: write `sdd/` and `tdd/` as two lines. An invalid pattern line is skipped, and if the filter cannot run, the walk lints every file rather than none.
+
 ### Host-plugin settings (`image`, `search_ceiling`)
 
 The Docker image both plugins run and the highest directory the Python hook may search for a project root are **not** `.multilint.json` keys — they configure the plugin process itself, not a check. They live in a SQLite `settings` table in `$XDG_STATE_HOME/multilint/changes.db` (default `~/.local/state/multilint/`), written only by `lint_changed.py`:

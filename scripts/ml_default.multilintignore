@@ -1,0 +1,28 @@
+# Built-in patterns for .multilintignore.
+# gitignore subset: # comments, blank lines, ! negation, trailing / = directory,
+# ** glob, * (not crossing /), ? [...] ; anchored when pattern contains /.
+# ~/ expands to host home (ML_HOST_HOME env or Path.home()).
+
+# Agent configuration directories
+**/.claude/**
+~/.claude/
+~/.config/opencode/
+**/.opencode/**
+**/.codex/**
+~/.codex/
+**/.cursor/**
+**/.gemini/**
+~/.gemini/
+**/.windsurf/**
+**/.continue/**
+**/.roo/**
+**/.kilocode/**
+**/.clinerules/**
+**/.aider*
+
+# Planning / spec artefacts
+**/plans/**
+**/openspec/**
+**/sdd/**
+**/tdd/**
+**/odd/**
