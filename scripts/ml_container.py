@@ -131,6 +131,8 @@ def build_docker_argv(
         # declares. POSIX only, which includes WSL; native Windows is not a target.
         "--user",
         f"{os.getuid()}:{os.getgid()}",
+        "--env",
+        f"ML_HOST_HOME={Path.home()}",
     ]
     argv += [image or ml_settings.resolve_image(), "-c", container_program(), "_"]
     argv += relative_paths

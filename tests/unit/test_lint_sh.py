@@ -119,6 +119,91 @@ class TestFileDiscovery:
         assert json.loads(result.stdout)["files"] == ["src/main.sh"]
 
 
+def _walked(result):
+    """The JSON report's files, normalised: a "." walk reports ./a.md, an explicit target a.md."""
+    return [os.path.normpath(name) for name in json.loads(result.stdout)["files"]]
+
+
+class TestIgnoreWalk:
+    """ml_files with .multilintignore: ignored paths are dropped from directory walks.
+
+    An explicitly named target is still linted (the existing rule for single-file
+    targets). The ignore mechanism applies only to the walk.
+    """
+
+    def test_ignored_file_is_dropped_from_walk(self, tmp_path):
+        """A file inside an ignored directory is not passed to any linter during a walk."""
+        repo = tmp_path / "repo"
+        repo.mkdir()
+        # Create the ignore pattern for agent/planning directories.
+        (repo / ".multilintignore").write_text("plans/\n", encoding="utf-8")
+        (repo / "plans").mkdir()
+        (repo / "plans" / "design.md").touch()
+        (repo / "good.sh").write_text("#!/bin/sh\necho hi\n", encoding="utf-8")
+        # Run lint.sh on the repo directory (which triggers the ml_files walk).
+        result = subprocess.run(
+            ["bash", str(LINT_SH), ".", "--format", "json"],
+            capture_output=True,
+            text=True,
+            cwd=repo,
+        )
+        files = _walked(result)
+        assert "good.sh" in files
+        assert "plans/design.md" not in files
+
+    def test_explicitly_named_ignored_file_is_still_linted(self, tmp_path):
+        """A file passed as the target is linted even if it matches .multilintignore."""
+        repo = tmp_path / "repo"
+        repo.mkdir()
+        (repo / ".multilintignore").write_text("plans/\n", encoding="utf-8")
+        target = repo / "plans" / "design.md"
+        target.parent.mkdir()
+        target.write_text("# Title\n", encoding="utf-8")
+        # Run lint.sh with the file as an explicit target.
+        rel = str(target.relative_to(repo))
+        result = subprocess.run(
+            ["bash", str(LINT_SH), rel, "--format", "json"],
+            capture_output=True,
+            text=True,
+            cwd=repo,
+        )
+        data = json.loads(result.stdout)
+        # The file should still be in the output because explicit targets bypass ignores.
+        assert rel in data.get("files", [])
+
+    def test_built_in_defaults_apply_without_a_project_file(self, tmp_path):
+        """With no .multilintignore in the project, ml_default.multilintignore still drops spec trees."""
+        repo = tmp_path / "repo"
+        (repo / "openspec" / "specs").mkdir(parents=True)
+        (repo / "openspec" / "specs" / "a.md").write_text("# Spec\n", encoding="utf-8")
+        (repo / "README.md").write_text("# Readme\n", encoding="utf-8")
+        result = subprocess.run(
+            ["bash", str(LINT_SH), ".", "--format", "json"],
+            capture_output=True,
+            text=True,
+            cwd=repo,
+        )
+        files = _walked(result)
+        assert "README.md" in files
+        assert "openspec/specs/a.md" not in files
+
+    def test_walk_keeps_every_file_when_the_filter_fails(self, tmp_path):
+        """A filter that cannot run must not empty the walk: every found file is still linted."""
+        scripts = tmp_path / "scripts"
+        shutil.copytree(LINT_SH.parent, scripts)
+        (scripts / "ml_ignore.py").write_text("import sys\nsys.exit(1)\n", encoding="utf-8")
+        repo = tmp_path / "repo"
+        (repo / "plans").mkdir(parents=True)
+        (repo / "plans" / "design.md").write_text("# Plan\n", encoding="utf-8")
+        result = subprocess.run(
+            ["bash", str(scripts / "lint.sh"), ".", "--format", "json"],
+            capture_output=True,
+            text=True,
+            cwd=repo,
+        )
+        assert "plans/design.md" in _walked(result)
+
+
 class TestExitCodes:
     """Test exit code behavior."""
 

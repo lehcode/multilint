@@ -202,6 +202,8 @@ class TestDockerArgv:
             "bash",
             "--user",
             f"{os.getuid()}:{os.getgid()}",
+            "--env",
+            f"ML_HOST_HOME={Path.home()}",
             ml_settings.DEFAULT_IMAGE,
             "-c",
             ml_container.container_program(),

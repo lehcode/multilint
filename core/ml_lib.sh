@@ -101,5 +101,18 @@ ml_files() {
     for arg in "${excludes[@]}"; do
         filters+=(! -path "$arg")
     done
-    find "$TARGET_DIR" -type f \( "${expr[@]}" \) "${filters[@]}" 2>/dev/null
+    local found kept
+    # `|| true`: find exits non-zero on an unreadable directory, and under lint.sh's `set -e` the
+    # bare assignment would end the walk; the old unassigned call's status was never checked.
+    found="$(find "$TARGET_DIR" -type f \( "${expr[@]}" \) "${filters[@]}" 2>/dev/null)" || true
+    [ -n "$found" ] || return 0
+
+    # Drop paths matched by .multilintignore (built-in defaults, then $PWD/.multilintignore; $PWD is
+    # the project root both plugins run lint.sh from). If the filter cannot run, lint everything:
+    # silently losing files is the failure that hides problems.
+    if kept="$(printf '%s\n' "$found" | python3 "$ML_DIR/ml_ignore.py" --filter "$PWD" 2>/dev/null)"; then
+        [ -z "$kept" ] || printf '%s\n' "$kept"
+    else
+        printf '%s\n' "$found"
+    fi
 }

@@ -52,6 +52,7 @@ import sys
 from pathlib import Path
 
 import ml_container
+import ml_ignore
 import ml_repo
 import ml_report
 import ml_results
@@ -76,6 +77,16 @@ def main() -> int:
 
     edited = ml_repo.resolve_edited_file(payload)
     if edited is None:
+        return 0
+
+    # An edited file matched by .multilintignore (built-in defaults, then the project's) is skipped
+    # like a non-lintable suffix: no state write, no container, no notice. ml_ignore never raises.
+    # --run lints an explicit target regardless; lint.sh filters its directory walks itself.
+    # Outside a repository there is no project to anchor to: rules match the full path, so `plans/`
+    # still skips /x/plans/a.md, and only the built-in defaults apply.
+    git_root = ml_repo.find_git_root(edited.parent)
+    root = git_root or Path(edited.absolute().anchor)
+    if ml_ignore.is_ignored(edited, root, ml_ignore.load_patterns(git_root)):
         return 0
 
     scope_root = ml_repo.changed_scope_root(edited)

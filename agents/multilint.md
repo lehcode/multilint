@@ -206,6 +206,10 @@ Properties of the design, not bugs to chase:
   file named directly as `TARGET` is always linted.
 - One ephemeral container per request, not per file: container startup is roughly 0.36 s, so lint a
   directory in one run rather than its files one by one.
+- Paths matched by `.multilintignore` (built-in defaults such as `plans/`, `.claude/`, `openspec/`,
+  `sdd/`, `tdd/`, then the project's own file) are skipped by the hook and dropped from directory
+  walks; missing files in `files_checked` there are expected. A file named as `TARGET` is still
+  linted.
 
 ## Constraints
 

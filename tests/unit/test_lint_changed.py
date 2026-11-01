@@ -323,6 +323,62 @@ class TestLintableTypesMatchLintSh:
         assert patterns == ml_repo.LINTABLE_SUFFIXES
 
 
+class TestIgnoreSkip:
+    """Ignored edited files are skipped silently in the hook path (not in --run)."""
+
+    def test_ignored_file_does_not_call_run_lint(self, hook, tmp_path, monkeypatch):
+        """A Write to plans/x.md matches the built-in defaults: run_lint is never called."""
+        repo = _git_repo(tmp_path)
+        (repo / "plans").mkdir()
+        (repo / "plans" / "x.md").write_text("content\n", encoding="utf-8")
+        payload = {
+            "tool_name": "Write",
+            "cwd": str(repo),
+            "tool_input": {"file_path": str(repo / "plans" / "x.md")},
+        }
+
+        code, calls, _out = _drive_hook(hook, monkeypatch, tmp_path, payload)
+
+        assert code == 0
+        assert calls == [], "ignored file must not reach run_lint"
+
+    def test_non_ignored_file_still_calls_run_lint(self, hook, tmp_path, monkeypatch):
+        """A normal file is not affected by the ignore rule."""
+        repo = _git_repo(tmp_path)
+        (repo / "src").mkdir()
+        (repo / "src" / "app.py").write_text("x = 1\n", encoding="utf-8")
+        payload = {
+            "tool_name": "Write",
+            "cwd": str(repo),
+            "tool_input": {"file_path": str(repo / "src" / "app.py")},
+        }
+
+        _code, calls, _out = _drive_hook(hook, monkeypatch, tmp_path, payload)
+
+        assert len(calls) == 1, "non-ignored file must reach run_lint"
+
+    def test_ignored_file_outside_a_repository_is_skipped(self, hook, tmp_path, monkeypatch):
+        """Without a git root the scope root is plans/ itself; plans/ must still match from the full path."""
+        loose = tmp_path / "loose" / "plans" / "x.md"
+        loose.parent.mkdir(parents=True)
+        loose.write_text("content\n", encoding="utf-8")
+        payload = {"tool_name": "Write", "cwd": str(loose.parent), "tool_input": {"file_path": str(loose)}}
+
+        _code, calls, _out = _drive_hook(hook, monkeypatch, tmp_path, payload)
+
+        assert calls == [], "a default-ignored path outside a repository must not reach run_lint"
+
+    def test_ordinary_file_outside_a_repository_still_calls_run_lint(self, hook, tmp_path, monkeypatch):
+        loose = tmp_path / "loose" / "app.py"
+        loose.parent.mkdir(parents=True)
+        loose.write_text("x = 1\n", encoding="utf-8")
+        payload = {"tool_name": "Write", "cwd": str(loose.parent), "tool_input": {"file_path": str(loose)}}
+
+        _code, calls, _out = _drive_hook(hook, monkeypatch, tmp_path, payload)
+
+        assert len(calls) == 1
+
+
 class TestHookWiring:
     """hooks.json -> multilint.sh -> lint_changed.py: a break anywhere means no edit is linted."""
 
