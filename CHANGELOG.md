@@ -2,6 +2,13 @@
 
 All notable changes to MultiLint. This file follows [Keep a Changelog](https://keepachangelog.com/) and [SemVer](https://semver.org/).
 
+## [0.4.0](https://github.com/lehcode/multilint/compare/v0.3.1...v0.4.0) (2026-12-03)
+
+
+### Features
+
+* **lint:** skip paths matched by .multilintignore ([df325a6](https://github.com/lehcode/multilint/commit/df325a6b0c0c134e556c9fff40590e6efe597b8c))
+
 ## [0.3.1](https://github.com/lehcode/multilint/compare/v0.3.0...v0.3.1) (2026-10-29)
 
 
