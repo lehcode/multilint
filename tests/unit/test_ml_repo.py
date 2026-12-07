@@ -257,6 +257,105 @@ class TestHookSettings:
         assert ml_repo.search_ceiling() == Path.home()
 
 
+class TestPatchCandidatesResolveAgainstThePayloadCwd:
+    """A patch names paths relative to the session's cwd, never the process's."""
+
+    def test_relative_candidates_are_joined_to_the_payload_cwd(self, tmp_path):
+        repo = tmp_path / "repo"
+        (repo / "pkg").mkdir(parents=True)
+        for name in ("a.py", "b.sh"):
+            (repo / "pkg" / name).write_text("x\n")
+        payload = {
+            "cwd": str(repo),
+            "tool_name": "apply_patch",
+            "tool_input": {"command": "*** Update File: pkg/a.py\n*** Add File: pkg/b.sh"},
+        }
+        resolved = ml_repo.resolve_edited_files(payload)
+        assert resolved == [(repo / "pkg" / "a.py").resolve(), (repo / "pkg" / "b.sh").resolve()]
+
+    def test_absolute_candidates_are_kept_as_they_are(self, tmp_path):
+        target = tmp_path / "loose.md"
+        target.write_text("# Loose\n")
+        payload = {
+            "cwd": str(tmp_path / "elsewhere"),
+            "tool_input": {"command": f"*** Update File: {target}"},
+        }
+        assert ml_repo.resolve_edited_files(payload) == [target]
+
+    def test_missing_cwd_resolves_against_the_process_cwd(self, tmp_path, monkeypatch):
+        """Documented Codex payloads carry cwd. Without one, the fallback is the process cwd."""
+        monkeypatch.chdir(tmp_path)
+        target = tmp_path / "a.py"
+        target.write_text("x\n")
+        payload = {"tool_input": {"command": "*** Add File: a.py"}}
+        assert ml_repo.resolve_edited_files(payload) == [target.resolve()]
+
+
+class TestPatchCandidatesAreFilteredLikeSingleFiles:
+    """The whitelist, readability and dedup rules are shared with the single-file contract."""
+
+    def test_a_deleted_file_is_dropped_without_a_notice(self, tmp_path):
+        (tmp_path / "pkg").mkdir()
+        gone = tmp_path / "pkg" / "gone.py"
+        gone.write_text("x\n")
+        gone.unlink()
+        payload = {"cwd": str(tmp_path), "tool_input": {"command": "*** Delete File: pkg/gone.py"}}
+        assert ml_repo.resolve_edited_files(payload) == []
+
+    def test_non_lintable_candidates_are_dropped(self, tmp_path):
+        payload = {
+            "cwd": str(tmp_path),
+            "tool_input": {"command": "*** Add File: data.bin\n*** Add File: notes.txt"},
+        }
+        assert ml_repo.resolve_edited_files(payload) == []
+
+    def test_the_first_existing_candidate_keeps_its_own_notice(self, tmp_path):
+        kept = tmp_path / "kept.md"
+        kept.write_text("# Kept\n")
+        payload = {
+            "cwd": str(tmp_path),
+            "tool_input": {"command": "*** Add File: gone.py\n*** Add File: kept.md"},
+        }
+        assert ml_repo.resolve_edited_files(payload) == [kept]
+
+    def test_a_patch_and_a_file_path_naming_one_file_do_not_double_count(self, tmp_path):
+        target = tmp_path / "a.py"
+        target.write_text("x\n")
+        payload = {
+            "cwd": str(tmp_path),
+            "tool_input": {"file_path": str(target), "command": f"*** Update File: {target}"},
+        }
+        assert ml_repo.resolve_edited_files(payload) == [target.resolve()]
+
+    def test_a_patch_naming_only_unreadable_paths_resolves_nothing(self, tmp_path):
+        payload = {
+            "cwd": str(tmp_path),
+            "tool_input": {"command": "*** Update File: pkg/a.py\n*** Move to: pkg/b.py"},
+        }
+        assert ml_repo.resolve_edited_files(payload) == []
+
+    def test_a_payload_naming_nothing_resolves_nothing(self, tmp_path):
+        assert ml_repo.resolve_edited_files({"cwd": str(tmp_path)}) == []
+
+
+class TestSingleFileContractStillHolds:
+    """Claude and OpenCode payloads keep resolving exactly one file."""
+
+    def test_a_claude_payload_still_resolves_one_file(self, tmp_path):
+        target = tmp_path / "pkg" / "a.py"
+        target.parent.mkdir(parents=True)
+        target.write_text("x\n")
+        payload = {"cwd": str(tmp_path), "tool_input": {"file_path": str(target)}}
+        assert ml_repo.resolve_edited_file(payload) == target.resolve()
+        assert ml_repo.resolve_edited_files(payload) == [target.resolve()]
+
+    def test_the_tool_response_fallback_still_works(self, tmp_path):
+        target = tmp_path / "a.md"
+        target.write_text("# A\n")
+        payload = {"cwd": str(tmp_path), "tool_response": {"file_path": str(target)}}
+        assert ml_repo.resolve_edited_files(payload) == [target.resolve()]
+
+
 class TestNoEnvironmentInfluence:
     """MULTILINT_IMAGE, MULTILINT_SEARCH_CEILING and MULTILINT_STATE_DIR are retired with no
     environment replacement (user decision, 2026-09-30). Regression guard that the removal is
