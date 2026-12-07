@@ -8,6 +8,7 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
+import ml_patch
 import ml_settings
 import ml_state
 
@@ -107,10 +108,19 @@ def cached_git_root(connection: sqlite3.Connection | None, folder: Path) -> tupl
     return resolved, False
 
 
-def resolve_edited_file(payload: dict) -> Path | None:
-    """Absolute path of the lintable file the payload edited, or None when there is nothing to lint."""
-    edited = edited_file_from_payload(payload)
-    if edited is None or edited.suffix not in LINTABLE_SUFFIXES:
+def resolve_candidate(raw: str | Path | None, payload: dict) -> Path | None:
+    """Absolute path of one lintable candidate the payload named, or None when there is nothing to lint.
+
+    The rules are the single-file hook's, unchanged: the whitelist drops an unsupported suffix, `~` is
+    expanded, a relative path is joined to the payload's cwd, and the file must be readable on the
+    host. A candidate a patch names but the host cannot read (a deleted file, a path that never
+    existed) is dropped without a notice, because the payload never claimed it changed.
+    """
+    if raw is None:
+        return None
+
+    edited = Path(raw)
+    if edited.suffix not in LINTABLE_SUFFIXES:
         return None
 
     edited = edited.expanduser()
@@ -120,6 +130,31 @@ def resolve_edited_file(payload: dict) -> Path | None:
     if not edited.is_file():
         return None
     return edited
+
+
+def resolve_edited_file(payload: dict) -> Path | None:
+    """Absolute path of the lintable file the payload names directly, or None when there is nothing to lint."""
+    return resolve_candidate(edited_file_from_payload(payload), payload)
+
+
+def resolve_edited_files(payload: dict) -> list[Path]:
+    """Every lintable file the payload edited, in the order the payload names them, no duplicates.
+
+    A payload that names one file (Claude, OpenCode) returns that one path, so their contract is
+    unchanged. A Codex apply_patch payload names no file and its paths come from ml_patch's headers.
+    Candidates that are not readable, not in the whitelist or unresolvable are dropped, and a patch
+    whose every candidate is dropped returns []: lint_changed.py's answer to no subject is silence.
+    """
+    resolved: list[Path] = []
+    for raw in ml_patch.patch_paths(payload):
+        path = resolve_candidate(raw, payload)
+        if path is not None and path not in resolved:
+            resolved.append(path)
+    if resolved:
+        return resolved
+
+    single = resolve_edited_file(payload)
+    return [single] if single is not None else []
 
 
 def changed_scope_root(edited: Path) -> Path | None:
