@@ -2,6 +2,13 @@
 
 All notable changes to MultiLint. This file follows [Keep a Changelog](https://keepachangelog.com/) and [SemVer](https://semver.org/).
 
+## [0.4.2](https://github.com/lehcode/multilint/compare/v0.4.1...v0.4.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **core:** pin markdownlint MD060 to the repo's compact table style ([cccf618](https://github.com/lehcode/multilint/commit/cccf6180e2dcd5754614058ad0caab54cf8ff059))
+
 ## [0.4.1](https://github.com/lehcode/multilint/compare/v0.4.0...v0.4.1) (2026-12-24)
 
 
