@@ -209,14 +209,13 @@ class TestMarkdownlintRules:
         assert json.loads((argv_dir / "markdownlint.config").read_text(encoding="utf-8")) == {
             "default": True,
             "MD013": False,
-            "MD060": {"style": "compact"},
         }
 
     def test_rules_merge_over_the_defaults(self, proj, argv_dir):
         data = lint(proj, argv_dir, {"markdownlint": {"rules": {"MD041": False}}})
         assert only_call(argv_dir, "markdownlint")[0] == "-c"
         merged = json.loads((argv_dir / "markdownlint.config").read_text(encoding="utf-8"))
-        assert merged == {"default": True, "MD013": False, "MD060": {"style": "compact"}, "MD041": False}
+        assert merged == {"default": True, "MD013": False, "MD041": False}
         assert data["warnings"] == []
 
     def test_rules_can_turn_md013_back_on(self, proj, argv_dir):

@@ -1,15 +1,5 @@
 ---
 fail_fast: true
-
-# markdownlint runs on Node, and pre-commit leaves that Node to nodeenv's "latest",
-# which today resolves to the v27.0.0-alpha.0.5.0 pre-release at the head of nodejs.org's
-# dist index — nodeenv parses that version string itself and rejects it, so the environment
-# install aborts and pre-commit exits 3 before any hook reports a verdict. Pin it to the
-# container's node (Dockerfile: ARG NODE_IMAGE=node:24.22.0-trixie-slim): its bundled
-# npm 11.19.1 still accepts the --ignore-prepublish that pre-commit 3.7.0 passes, while
-# the host's npm 12.2.0 does not, which is why `system` fails here as well.
-default_language_version:
-  node: 24.22.0
 repos:
   # Standard pre-commit hooks
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -62,9 +52,7 @@ repos:
 
   # Markdown linting
   - repo: https://github.com/igorshubovych/markdownlint-cli
-    # rev matches the container's pin in Dockerfile (markdownlint-cli@0.48.0), so the hook and the
-    # engine lint alike: MD060's parameters and defaults differ between the two.
-    rev: v0.48.0
+    rev: v0.38.0
     hooks:
       - id: markdownlint
         args: ['--config', '.markdownlint.json', '--fix']
