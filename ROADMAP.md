@@ -58,7 +58,7 @@ MultiLint is a Docker-hosted linting service that validates shell, Python, Markd
 - When active, runs fix variants instead of check:
 
 | Check | Fix command |
-| --- | --- |
+|-------|-------------|
 | shfmt | `shfmt -w` (write in place) |
 | black | `black` (write in place) |
 | markdownlint | `markdownlint --fix` |
@@ -117,7 +117,7 @@ MultiLint is a Docker-hosted linting service that validates shell, Python, Markd
 **Open decision — distribution channel:**
 
 | Channel | Launch | Host needs | Release cost |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | npm `@lehcode/multilint-mcp` | `npx -y @lehcode/multilint-mcp` | Node, python3, Docker | Low: one more job in the existing npm publish |
 | PyPI `multilint-mcp` | `uvx multilint-mcp` | uv, Docker | Medium: `pyproject.toml`, PyPI publish workflow, release-please entry |
 
@@ -132,7 +132,7 @@ Rejected: the image as the MCP server. It needs a per-project absolute mount in 
 ## Summary Table
 
 | Priority | Item | Status | Effort | Impact |
-| --- | --- | --- | --- | --- |
+|----------|------|--------|--------|--------|
 | P0 | Fix hardcoded paths | ✅ Complete | Low | Critical |
 | P0 | MCP Registry + GEO | ✅ Complete | Low | Critical |
 | P1 | Structured JSON output | ✅ Complete | Medium | High |
