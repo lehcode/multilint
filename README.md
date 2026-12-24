@@ -24,9 +24,31 @@ Lints every file an AI coding agent edits, and hands the findings straight back 
 
 ### Claude Code
 
+multilint is distributed as this repository — there is no published marketplace to point at yet, so install from GitHub:
+
+```bash
+claude plugin install multilint --marketplace lehcode/multilint
+```
+
+That shell command clones the repository, registers it under the `lehcode-multilint` marketplace name read from `.claude-plugin/marketplace.json` (qualified so it cannot collide with another `lehcode/*` repository), and installs at user scope — no session needed. From inside an open session, the same install is:
+
 ```text
-/plugin marketplace add lehcode/multilint
-/plugin install multilint@lehcode
+/plugin install multilint --marketplace lehcode/multilint
+```
+
+Confirm it loaded, then start a new session or run `/reload-plugins` in the current one:
+
+```bash
+claude plugin list   # multilint@lehcode-multilint — Version: 0.4.2, Status: ✔ enabled
+```
+
+The repository is the source of updates: `claude plugin update multilint@lehcode-multilint` re-fetches it and reports `already at the latest version` when nothing changed. Auto-update is off for this repository, so run that command after a release. Version floors: `claude plugin install --marketplace` needs v2.1.292 or later, the in-session form v2.1.275. If you installed earlier as `multilint@lehcode` from an older manifest, run `claude plugin uninstall multilint@lehcode` before installing under the new name — the old copy keeps loading from its cache, and keeping both duplicates every hook.
+
+To read the source before installing anything, clone it and load it for one session:
+
+```bash
+git clone https://github.com/lehcode/multilint.git
+claude --plugin-dir ./multilint
 ```
 
 The plugin adds a `PostToolUse` hook on `Write|Edit` and a `multilint` subagent for explicit lint and configuration requests.
