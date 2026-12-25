@@ -2,8 +2,13 @@
 
 All notable changes to MultiLint. This file follows [Keep a Changelog](https://keepachangelog.com/) and [SemVer](https://semver.org/).
 
-## [0.4.2](https://github.com/lehcode/multilint/compare/v0.4.1...v0.4.2) (2026-12-24)
+## [0.4.3](https://github.com/lehcode/multilint/compare/v0.4.2...v0.4.3) (2026-12-25)
 
+### Documentation Changes
+
+* **readme:** document the Claude Code install under the renamed marketplace ([f070686](https://github.com/lehcode/multilint/commit/f070686078e7c7d9452139538e926152a146fcce))
+
+## [0.4.2](https://github.com/lehcode/multilint/compare/v0.4.1...v0.4.2) (2026-12-24)
 
 ### Bug Fixes
 
@@ -11,13 +16,11 @@ All notable changes to MultiLint. This file follows [Keep a Changelog](https://k
 
 ## [0.4.1](https://github.com/lehcode/multilint/compare/v0.4.0...v0.4.1) (2026-12-24)
 
-
 ### Bug Fixes
 
 * **core:** pin markdownlint MD060 to the repo's compact table style ([#43](https://github.com/lehcode/multilint/issues/43)) ([6598c47](https://github.com/lehcode/multilint/commit/6598c47fd586fd4d0426f9121fc473f3b2692349))
 
 ## [0.4.0](https://github.com/lehcode/multilint/compare/v0.3.1...v0.4.0) (2026-12-03)
-
 
 ### Features
 
@@ -25,13 +28,11 @@ All notable changes to MultiLint. This file follows [Keep a Changelog](https://k
 
 ## [0.3.1](https://github.com/lehcode/multilint/compare/v0.3.0...v0.3.1) (2026-10-29)
 
-
 ### Bug Fixes
 
 * **ci:** parse the release PR number in the shell ([69983d3](https://github.com/lehcode/multilint/commit/69983d341724a627941c38cc33ea6e3e49d29ac0))
 
 ## [0.3.0](https://github.com/lehcode/multilint/compare/v0.2.1...v0.3.0) (2026-10-29)
-
 
 ### ⚠ BREAKING CHANGES
 
@@ -69,7 +70,6 @@ All notable changes to MultiLint. This file follows [Keep a Changelog](https://k
 * re-report last verdict on unchanged-content re-writes (R2) ([32c5c4e](https://github.com/lehcode/multilint/commit/32c5c4e0a332681e4e9cb31505e324e8edfab3df))
 * report why skipped checks did not run ([d19431e](https://github.com/lehcode/multilint/commit/d19431e394f72f2a4e8810f898fc9d203e73665a))
 
-
 ### Bug Fixes
 
 * **compose:** default the workspace mount to the caller's directory ([#18](https://github.com/lehcode/multilint/issues/18)) ([faa6437](https://github.com/lehcode/multilint/commit/faa6437842d7b1727ca3d1f0d4f07640ea349c19))
@@ -97,7 +97,6 @@ All notable changes to MultiLint. This file follows [Keep a Changelog](https://k
 * **plugin:** move marketplace manifest to .claude-plugin/ ([0b263d3](https://github.com/lehcode/multilint/commit/0b263d32efe97d5dbe3c6db37d01c7d2106771ac))
 * **release:** bump versions at flattened package paths ([68fb165](https://github.com/lehcode/multilint/commit/68fb1651a043a4b17c76afe0b8601aae88c3365e))
 * **test:** make pytest read pytest.ini ([1341f46](https://github.com/lehcode/multilint/commit/1341f46d316695b12d680b1cea54a112a568f1a2))
-
 
 ### Code Refactoring
 
