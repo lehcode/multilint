@@ -78,6 +78,29 @@ repos:
         stages: [pre-push]
         args: ['dir', '.', '--verbose', '--redact', '--config', '.gitleaks.toml']
 
+  # Dependency audits: keep a regrown vulnerable transitive out of the repo.
+  # npm audit checks package-lock.json against the npm advisory database;
+  # pip-audit checks requirements-dev.txt (the pinned CI/test manifest) via OSV.
+  # Both run at both stages: language system means the host toolchain (npm 12.2.0,
+  # miniconda pip-audit 2.9.0), not the nodeenv pin. With fail_fast a non-zero
+  # audit verdict blocks the commit and the push, not just a Dependabot alert.
+  - repo: local
+    hooks:
+      - id: npm-audit
+        name: npm dependency audit
+        entry: npm audit
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit, pre-push]
+      - id: pip-audit
+        name: Python dependency audit (requirements-dev.txt)
+        entry: pip-audit -r requirements-dev.txt
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit, pre-push]
+
   # Code Quality Benchmark: dead code, complexity, import contracts (pre-commit and pre-push)
   - repo: local
     hooks:
