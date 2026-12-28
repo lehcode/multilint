@@ -21,9 +21,9 @@ repos:
         exclude: '\.md$'
       - id: check-yaml
         args: [--allow-multiple-documents, --unsafe]
-        exclude: '^tests/test_files/.*$'
+        exclude: "^tests/test_files/.*$"
       - id: check-added-large-files
-        args: ['--maxkb=1000']
+        args: ["--maxkb=1000"]
       - id: check-merge-conflict
       - id: detect-private-key
 
@@ -35,7 +35,7 @@ repos:
         entry: scripts/sync-core.sh --check
         language: system
         pass_filenames: false
-        files: '^(core|claude-plugin/scripts|opencode-plugin/scripts)/'
+        files: "^(core|claude-plugin/scripts|opencode-plugin/scripts)/"
 
       - id: bash-syntax
         name: Bash syntax check
@@ -49,16 +49,16 @@ repos:
     rev: master
     hooks:
       - id: shellcheck
-        args: ['-e', 'SC1091,SC2155,SC2086', '-S', 'style']
-        exclude: '^(?:tests/fixtures/|tests/test_files/).*'
+        args: ["-e", "SC1091,SC2155,SC2086", "-S", "style"]
+        exclude: "^(?:tests/fixtures/|tests/test_files/).*"
 
   # YAML linting
   - repo: https://github.com/adrienverge/yamllint
     rev: v1.33.0
     hooks:
       - id: yamllint
-        args: ['-c', '.yamllint']
-        exclude: '^tests/test_files/.*$'
+        args: ["-c", ".yamllint"]
+        exclude: "^tests/test_files/.*$"
 
   # Markdown linting
   - repo: https://github.com/igorshubovych/markdownlint-cli
@@ -67,7 +67,7 @@ repos:
     rev: v0.48.0
     hooks:
       - id: markdownlint
-        args: ['--config', '.markdownlint.json', '--fix']
+        args: ["--config", ".markdownlint.json", "--fix"]
         exclude: '^tests/test_files/.*\.md$'
 
   # Secret detection (pre-push only - scans working directory)
@@ -76,7 +76,8 @@ repos:
     hooks:
       - id: gitleaks
         stages: [pre-push]
-        args: ['dir', '.', '--verbose', '--redact', '--config', '.gitleaks.toml']
+        args:
+          ["dir", ".", "--verbose", "--redact", "--config", ".gitleaks.toml"]
 
   # Dependency audits: keep a regrown vulnerable transitive out of the repo.
   # npm audit checks package-lock.json against the npm advisory database;
@@ -108,7 +109,8 @@ repos:
         name: Code Quality Benchmark
         entry: scripts/quality-benchmark.sh
         language: python
-        additional_dependencies: [vulture==2.16, xenon==0.9.3, import-linter==2.15]
+        additional_dependencies:
+          [vulture==2.16, xenon==0.9.3, import-linter==2.15]
         stages: [pre-commit, pre-push]
         pass_filenames: false
         always_run: true
