@@ -10,9 +10,21 @@
         { "type": "generic", "path": "claude-plugin/scripts/ml_settings.py" },
         { "type": "generic", "path": "opencode-plugin/scripts/ml_settings.py" },
         { "type": "json", "path": "package.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "package-lock.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "package-lock.json", "jsonpath": "$.packages[\"\"].version" },
-        { "type": "json", "path": ".claude-plugin/plugin.json", "jsonpath": "$.version" }
+        {
+          "type": "json",
+          "path": "package-lock.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": "package-lock.json",
+          "jsonpath": "$.packages[\"\"].version"
+        },
+        {
+          "type": "json",
+          "path": ".claude-plugin/plugin.json",
+          "jsonpath": "$.version"
+        }
       ],
       "changelog-path": "CHANGELOG.md",
       "changelog-sections": [
