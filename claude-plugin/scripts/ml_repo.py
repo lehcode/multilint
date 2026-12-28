@@ -11,10 +11,7 @@ from pathlib import Path
 import ml_settings
 import ml_state
 
-# .yaml .yml .json dropped by strip-prettier-checks: no check reads them any more, and the
-# hook-side guard in tests/unit/test_lint_changed.py keeps this set equal to lint.sh's find
-# patterns, which no longer list those three suffixes.
-LINTABLE_SUFFIXES = {".sh", ".bash", ".py", ".md", ".toml"}
+LINTABLE_SUFFIXES = {".sh", ".bash", ".py", ".md", ".yaml", ".yml", ".json", ".toml"}
 
 
 def edited_file_from_payload(payload: dict) -> Path | None:

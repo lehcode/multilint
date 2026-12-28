@@ -16,7 +16,7 @@
 #     "bash_syntax": 0, "shellcheck": 0, "bashate": 0, "shfmt": 0,
 #     "flake8": 0, "black": 0, "pylint": 0, "mypy": 0, "bandit": 0,
 #     "markdownlint": 0,
-#     "toml_sort": 0,
+#     "yaml_prettier": 0, "json_prettier": 0, "toml_sort": 0,
 #     "security_secrets": 0, "security_dangerous_patterns": 0,
 #     "checks": {
 #       "flake8": { "enabled": true, "threshold": 2, "args": ["--max-line-length=100"] }
@@ -92,14 +92,14 @@ OUTPUT_FORMAT="text"
 fmt_pending=false
 for arg in "$@"; do
     case "$arg" in
-    --format=*) OUTPUT_FORMAT="${arg#--format=}" ;;
-    --format) fmt_pending=true ;;
-    *)
-        if [ "$fmt_pending" = true ]; then
-            OUTPUT_FORMAT="${arg:-text}"
-            fmt_pending=false
-        fi
-        ;;
+        --format=*) OUTPUT_FORMAT="${arg#--format=}" ;;
+        --format) fmt_pending=true ;;
+        *)
+            if [ "$fmt_pending" = true ]; then
+                OUTPUT_FORMAT="${arg:-text}"
+                fmt_pending=false
+            fi
+            ;;
     esac
 done
 
@@ -117,7 +117,7 @@ ALL_CHECKS=(
     bash_syntax shellcheck bashate shfmt
     flake8 black pylint mypy bandit
     markdownlint
-    toml_sort
+    yaml_prettier json_prettier toml_sort
     security_secrets security_dangerous_patterns
     gitleaks
 )
@@ -134,6 +134,8 @@ check_failures[pylint]=0
 check_failures[mypy]=0
 check_failures[bandit]=0
 check_failures[markdownlint]=0
+check_failures[yaml_prettier]=0
+check_failures[json_prettier]=0
 check_failures[toml_sort]=0
 check_failures[security_secrets]=0
 check_failures[security_dangerous_patterns]=0

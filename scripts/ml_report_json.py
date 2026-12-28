@@ -56,6 +56,8 @@ SKIP_LINES = {
 FORMATTERS = {
     "black": "black {args} {files}",
     "shfmt": "shfmt {args} -w {files}",
+    "yaml_prettier": "prettier --write {args} {files}",
+    "json_prettier": "prettier --write {args} {files}",
     "toml_sort": "toml-sort {args} -i {files}",
 }
 NO_ARGS_CHECKS = ("bash_syntax", "security_secrets", "security_dangerous_patterns")
@@ -113,15 +115,14 @@ def make_finding(file, line, rule, message, symbol=None):
 
 def parse_gitleaks(text):
     """gitleaks --verbose prints one "Key: value" block per leak; the secret itself is never copied."""
-    found: list[dict] = []
-    current: dict = {}
+    found, current = [], None
     for line in ANSI.sub("", text).splitlines():
         key, _, value = line.partition(":")
         key, value = key.strip(), value.strip()
         if key == "Finding":
             current = {}
             found.append(current)
-        elif found and key in ("RuleID", "File", "Line", "Description"):
+        elif current is not None and key in ("RuleID", "File", "Line", "Description"):
             current[key] = value
     return [
         make_finding(

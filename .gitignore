@@ -11,5 +11,3 @@ node_modules/
 .env
 odd
 *.tgz
-# local-only promotion/marketing notes (kept on disk, never in git)
-doc/promotion.md
