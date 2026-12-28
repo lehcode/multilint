@@ -54,7 +54,7 @@ if [ "$OUTPUT_FORMAT" = "json" ]; then
     # formatters, which the emitter needs to spell out exact auto-fix commands.
     # printf %q keeps each flag paste-safe in the hint.
     export ML_MSG_DIR
-    for check in black shfmt yaml_prettier json_prettier toml_sort; do
+    for check in black shfmt toml_sort; do
         declare -n ml_args_ref="${check}_args"
         if [ "${#ml_args_ref[@]}" -gt 0 ]; then
             export "ML_ARGS_${check}=$(printf '%q ' "${ml_args_ref[@]}")"
@@ -63,7 +63,10 @@ if [ "$OUTPUT_FORMAT" = "json" ]; then
     done
     # Emission order for the "checks" object. Reading os.environ instead would
     # make key order depend on the environment, so it varied run to run.
-    ML_CHECK_ORDER="$(IFS=,; echo "${ALL_CHECKS[*]}")"
+    ML_CHECK_ORDER="$(
+        IFS=,
+        echo "${ALL_CHECKS[*]}"
+    )"
     export ML_CHECK_ORDER
     # Derived, not hardcoded. This was literally 11 while check_failures held 16
     # entries, so summary.checks_run disagreed with the checks it summarised.

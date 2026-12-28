@@ -12,9 +12,9 @@
 ARG NODE_IMAGE=node:24.22.0-trixie-slim
 ARG PYTHON_IMAGE=python:3.12.15-slim-trixie
 
-# --- markdownlint and prettier -------------------------------------------------------------------
+# --- markdownlint --------------------------------------------------------------------------------
 FROM ${NODE_IMAGE} AS node-tools
-RUN npm install --global --no-fund --no-audit --loglevel=error markdownlint-cli@0.48.0 prettier@3.9.10
+RUN npm install --global --no-fund --no-audit --loglevel=error markdownlint-cli@0.48.0
 
 # --- shellcheck, shfmt and gitleaks --------------------------------------------------------------
 FROM ${PYTHON_IMAGE} AS binaries
@@ -75,14 +75,12 @@ RUN apt-get update -qq \
     && apt-get install -y -qq --no-install-recommends git >/dev/null \
     && rm -rf /var/lib/apt/lists/*
 
-# One Node: the binary and the two global packages, each with its own node_modules tree. Copying
+# One Node: the binary and the markdownlint package, each with its own node_modules tree. Copying
 # only the launcher (an earlier form of this file) left markdownlint without its dependencies, and
 # every run died with "Cannot find package 'commander'".
 COPY --from=node-tools /usr/local/bin/node /usr/local/bin/node
 COPY --from=node-tools /usr/local/lib/node_modules/markdownlint-cli /usr/local/lib/node_modules/markdownlint-cli
-COPY --from=node-tools /usr/local/lib/node_modules/prettier /usr/local/lib/node_modules/prettier
-RUN ln -s ../lib/node_modules/markdownlint-cli/markdownlint.js /usr/local/bin/markdownlint \
-    && ln -s ../lib/node_modules/prettier/bin/prettier.cjs /usr/local/bin/prettier
+RUN ln -s ../lib/node_modules/markdownlint-cli/markdownlint.js /usr/local/bin/markdownlint
 
 COPY --from=binaries /download/bin/ /usr/local/bin/
 # lint.sh looks for the gitleaks config here before the copy beside itself.
@@ -90,7 +88,7 @@ COPY .gitleaks.toml /usr/local/bin/.gitleaks.toml
 
 # Fail the build, not the first lint, when a tool cannot start.
 RUN set -e; \
-    for tool in shellcheck shfmt bashate flake8 black pylint mypy bandit markdownlint prettier toml-sort git; do \
+    for tool in shellcheck shfmt bashate flake8 black pylint mypy bandit markdownlint toml-sort git; do \
         "$tool" --version >/dev/null; \
     done; \
     gitleaks version >/dev/null
