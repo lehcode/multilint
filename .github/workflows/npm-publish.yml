@@ -10,6 +10,9 @@ permissions:
   # Required for npm provenance: npm exchanges this OIDC token for an
   # attestation linking the published tarball to this commit and workflow.
   id-token: write
+  # Record deployment posts to the Deployments API, which checks this
+  # permission on GITHUB_TOKEN.
+  deployments: write
 
 jobs:
   publish:
@@ -57,3 +60,29 @@ jobs:
       # never ships a stale committed bundle.
       - name: Publish
         run: npm publish --provenance --access public
+
+      # A published release is a deployment: post to the Deployments API so the
+      # repo's /deployments page tracks the version that just went live. Runs
+      # after the publish so a failed publish records nothing.
+      - name: Record deployment
+        env:
+          DEPLOY_TAG: ${{ github.event.release.tag_name }}
+          DEPLOY_SHA: ${{ github.event.release.target_commitish }}
+        run: |
+          version="${DEPLOY_TAG#v}"
+          jq -nc \
+            --arg sha "$DEPLOY_SHA" \
+            --arg tag "$DEPLOY_TAG" \
+            --arg version "$version" \
+            '{
+              sha: $sha,
+              ref: $tag,
+              environment: "Production",
+              task: "deploy",
+              payload: {
+                version: $version,
+                channel: "npm",
+                package: "@lehcode/multilint"
+              }
+            }' |
+            gh api "repos/${GITHUB_REPOSITORY}/deployments" --input -
