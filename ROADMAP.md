@@ -2,7 +2,7 @@
 
 ## Overview
 
-MultiLint is a Docker-hosted linting service that validates shell, Python, Markdown, YAML, JSON, and TOML files against configurable thresholds. It exposes functionality via HTTP API and MCP server. This roadmap tracks 8 improvement areas — completed items marked with implementation references, pending items ranked by priority, effort, and impact.
+MultiLint is a Docker-hosted linting service that validates shell, Python, Markdown and TOML files against configurable thresholds. It exposes functionality via HTTP API and MCP server. This roadmap tracks 8 improvement areas — completed items marked with implementation references, pending items ranked by priority, effort, and impact.
 
 ---
 
@@ -38,7 +38,7 @@ MultiLint is a Docker-hosted linting service that validates shell, Python, Markd
 
 ### 5. Expanded File Type Coverage [P2] ✅ Complete
 
-**Implementation:** YAML/JSON via `prettier --check` (lint.sh:385-450), TOML via `toml-sort --check --sort-keys` (lint.sh:452-503). Registered in `check_failures` dict, threshold config keys added, summary lines displayed.
+**Implementation:** TOML via `toml-sort --check --sort-keys` (lint.sh:452-503). Registered in `check_failures` dict, threshold config keys added, summary lines displayed.
 
 ### 6. Security Scanning [P2] ✅ Complete
 

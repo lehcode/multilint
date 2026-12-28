@@ -12,9 +12,9 @@ class TestSkippedChecksAreSurfaced:
         return {"summary": {"checks_skipped": skipped}, "checks": {}, "return_code": 0}
 
     def test_reports_skipped_checks(self, hook):
-        assert ml_results.skipped_checks(self._document(["markdownlint", "prettier"])) == [
+        assert ml_results.skipped_checks(self._document(["markdownlint", "black"])) == [
             "markdownlint",
-            "prettier",
+            "black",
         ]
 
     def test_gitleaks_is_no_longer_filtered(self, hook):

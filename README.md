@@ -12,7 +12,7 @@
 [![License: MIT](https://img.shields.io/github/license/lehcode/multilint)](LICENSE)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellow.svg)](https://www.conventionalcommits.org)
 
-Lints every file an AI coding agent edits, and hands the findings straight back to the agent. multilint ships as a **Claude Code plugin** and an **OpenCode plugin**; both run the same engine — 16 checks across shell, Python, Markdown, YAML/JSON and TOML, plus secret scanning — in a short-lived Docker container, one per lint.
+Lints every file an AI coding agent edits, and hands the findings straight back to the agent. multilint ships as a **Claude Code plugin** and an **OpenCode plugin**; both run the same engine — 14 checks across shell, Python, Markdown and TOML, plus secret scanning — in a short-lived Docker container, one per lint.
 
 ## Prerequisites
 
@@ -67,7 +67,7 @@ Pin a version with `@lehcode/multilint@<version>`. The plugin supports OpenCode 
 
 ## How it works
 
-1. The agent writes or edits a file with a lintable extension: `.sh`, `.bash`, `.py`, `.md`, `.yaml`, `.yml`, `.json`, `.toml`.
+1. The agent writes or edits a file with a lintable extension: `.sh`, `.bash`, `.py`, `.md`, `.toml`.
 2. The plugin passes the edit to `scripts/multilint.sh`, which runs `scripts/lint_changed.py`. It finds the project root (the git root, searched no higher than the `search_ceiling` setting) and skips the file when its content has not changed since the last lint, re-reporting the last verdict instead.
 3. `lint_changed.py` starts one ephemeral container:
 
@@ -100,8 +100,6 @@ Only the edited file is linted; changes made outside a write tool (`sed -i` thro
 - **bandit** (security linter; severity set by `bandit.severity`)
 
 **Markdown** (`*.md`) — **markdownlint** with every rule except MD013 (line length), unless the project has its own markdownlint config (see [A linter's own config wins](#a-linters-own-config-wins)).
-
-**YAML / JSON** — **prettier --check** (error log level).
 
 **TOML** — **toml-sort --check --sort-table-keys**.
 
@@ -149,10 +147,9 @@ Two forms per check, both accepted in the same file:
 ```
 
 - **Flat form**: `"<check>": <non-negative integer>` sets that check's
-  threshold. Valid for all 16 checks (`bash_syntax`, `shellcheck`, `bashate`,
+  threshold. Valid for all 14 checks (`bash_syntax`, `shellcheck`, `bashate`,
   `shfmt`, `flake8`, `black`, `pylint`, `mypy`, `bandit`, `markdownlint`,
-  `yaml_prettier`, `json_prettier`, `toml_sort`, `security_secrets`,
-  `security_dangerous_patterns`, `gitleaks`).
+  `toml_sort`, `security_secrets`, `security_dangerous_patterns`, `gitleaks`).
 - **Object form**: `"checks.<name>"` accepts `enabled` (boolean), `threshold`
   (non-negative integer), and `args` (array of strings). If a check has both
   a flat and an object threshold, `checks.<name>.threshold` wins and a
@@ -176,7 +173,7 @@ are marked ⚠ in text output; otherwise ✓.
 ### Every check can be disabled
 
 `"checks": { "<name>": { "enabled": false } }` skips that check for any of
-the 16 checks — including `bash_syntax`, `shellcheck`, `flake8`, `pylint`,
+the 14 checks — including `bash_syntax`, `shellcheck`, `flake8`, `pylint`,
 and `markdownlint`, which had no toggle before this schema. A disabled check
 reports `status: "skipped"`, distinct from a check that ran and found
 nothing.
@@ -200,7 +197,6 @@ and **policy flags** (the tool's opinionated defaults, replaced wholesale by
 | `mypy` | `--cache-dir=<mypy.cache_dir>` `--no-error-summary` | `--ignore-missing-imports --follow-imports=silent` |
 | `bandit` | `-q <bandit.severity> -f custom --msg-template ...` | empty — severity is the `bandit.severity` option, not `args` |
 | `markdownlint` | none | `-c <scripts>/ml_markdownlint.json` (every rule, MD013 off); with `markdownlint.rules`, `-c` a temp file holding those rules merged over that set |
-| `yaml_prettier` / `json_prettier` | `--check --log-level error` | empty |
 | `toml_sort` | `--check` | `--sort-table-keys` |
 | `security_secrets` / `security_dangerous_patterns` | grep pattern | n/a — `args` unsupported |
 | `gitleaks` | `detect`, `--source`/`--no-git --source`, config/depth flags, `--verbose --no-color --no-banner` | empty |
@@ -228,7 +224,6 @@ When the project already has a linter's own config, multilint passes that linter
 | `pylint` | `.pylintrc`, `pylintrc`; `[tool.pylint…]` in `pyproject.toml`; `[pylint…]` in `setup.cfg` or `tox.ini` |
 | `mypy` | `mypy.ini`, `.mypy.ini`; `[tool.mypy]` in `pyproject.toml`; `[mypy]` in `setup.cfg` |
 | `markdownlint` | `.markdownlint.json`, `.markdownlint.jsonc`, `.markdownlint.yaml`, `.markdownlint.yml`, `.markdownlintrc` |
-| `yaml_prettier` / `json_prettier` | `.prettierrc`, `.prettierrc.{json,json5,yaml,yml,toml,js,cjs,mjs}`, `prettier.config.{js,cjs,mjs}`, a `"prettier"` key in `package.json` |
 | `toml_sort` | `[tool.tomlsort]` in `pyproject.toml` |
 | `gitleaks` | `.gitleaks.toml`, passed as `--config`; wins over `gitleaks.config` and the image's config |
 
@@ -292,7 +287,7 @@ Both plugins run `lint.sh --format json`.
 **Findings.** In `json` mode every failed check also carries the reason, so a client never has to re-run a linter. All three fields are additive; no existing field changes name, type or position:
 
 - `checks.<name>.findings` — `[{"file", "line", "rule", "message"}]`, one per reported problem, parsed from the tool's own output. `line` and `rule` are `null` when the tool gives none; a line that does not parse is kept with both `null` rather than dropped. pylint and markdownlint findings add a `symbol` (`bad-indentation`, `no-trailing-spaces`). Capped at 50 per check, with `findings_truncated: true` when cut.
-- `checks.<name>.fix` — one-line hint. Formatters (`black`, `shfmt`, `yaml_prettier`, `json_prettier`, `toml_sort`) give the exact auto-fix command with the effective policy flags and one `formatting required` finding per file; `shellcheck` and `markdownlint` append a documentation link per rule; the rest say to fix the code and name the `checks.<name>.args` override.
+- `checks.<name>.fix` — one-line hint. Formatters (`black`, `shfmt`, `toml_sort`) give the exact auto-fix command with the effective policy flags and one `formatting required` finding per file; `shellcheck` and `markdownlint` append a documentation link per rule; the rest say to fix the code and name the `checks.<name>.args` override.
 - `summary.rules_violated` — sorted unique rule IDs across all failed checks.
 
 Both plugins build their notice from these fields and fall back to the old `✗`/`⚠` marker lines when a document has no `findings` (an older image).
@@ -311,7 +306,7 @@ Both plugins build their notice from these fields and fall back to the old `✗`
 
 ### Docker image
 
-Three stages: `node-tools` installs `markdownlint-cli` and `prettier`; `binaries` downloads `shellcheck`, `shfmt` and `gitleaks` (8.30.1); the final `python:3.12-slim` stage pip-installs `flake8`, `black`, `pylint`, `mypy`, `bandit`, `bashate` and `toml-sort`, adds `git`, copies the node tools, binaries and `.gitleaks.toml`, verifies every tool, and runs as `nobody`. There is no entrypoint: the plugin mounts its own `lint.sh` at `/opt/multilint` and runs it.
+Three stages: `node-tools` installs `markdownlint-cli`; `binaries` downloads `shellcheck`, `shfmt` and `gitleaks` (8.30.1); the final `python:3.12-slim` stage pip-installs `flake8`, `black`, `pylint`, `mypy`, `bandit`, `bashate` and `toml-sort`, adds `git`, copies the node tools, binaries and `.gitleaks.toml`, verifies every tool, and runs as `nobody`. There is no entrypoint: the plugin mounts its own `lint.sh` at `/opt/multilint` and runs it.
 
 ### Tests
 
