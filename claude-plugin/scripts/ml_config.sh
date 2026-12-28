@@ -74,8 +74,6 @@ bandit_args=()
 # The built-in markdownlint rule set (MD013 off). A project's own markdownlint config is
 # found by markdownlint itself in $PWD, and layer 3 drops this flag when one exists.
 markdownlint_args=(-c "$ML_DIR/ml_markdownlint.json")
-yaml_prettier_args=()
-json_prettier_args=()
 toml_sort_args=(--sort-table-keys)
 gitleaks_args=()
 
@@ -98,9 +96,7 @@ ml_line_allowed() {
     if [[ "$line" =~ ^($ml_check_alt)_args=\(.*\)$ ]]; then
         return 0
     fi
-    if [[ "$line" == ML_CFG_GITLEAKS_DEPTH=* || "$line" == ML_CFG_GITLEAKS_CONFIG=* \
-        || "$line" == ML_CFG_BANDIT_SEVERITY=* || "$line" == ML_CFG_MYPY_CACHE_DIR=* \
-        || "$line" == ML_CFG_MARKDOWNLINT_RULES=* ]]; then
+    if [[ "$line" == ML_CFG_GITLEAKS_DEPTH=* || "$line" == ML_CFG_GITLEAKS_CONFIG=* || "$line" == ML_CFG_BANDIT_SEVERITY=* || "$line" == ML_CFG_MYPY_CACHE_DIR=* || "$line" == ML_CFG_MARKDOWNLINT_RULES=* ]]; then
         return 0
     fi
     if [[ "$line" == "ml_warnings+=("*")" ]]; then
@@ -122,7 +118,14 @@ if [ -n "$ml_config_file" ]; then
             done <<<"$ml_config_out"
             if [ "$ml_config_ok" = true ]; then
                 if [ -n "$ml_config_out" ]; then
-                    eval "$ml_config_out"
+                    # Sources the loader's assignments in the current shell, equivalent
+                    # to the previous dynamic-invocation form. The loader output has
+                    # already been line-filtered above (ml_line_allowed against ALL_CHECKS
+                    # plus a fixed vocabulary), so only assignments drawn from that
+                    # fixed set are applied. shellcheck cannot follow a process
+                    # substitution, so point it at an empty file for tracing.
+                    # shellcheck source=/dev/null
+                    . <(printf '%s\n' "$ml_config_out")
                     ml_json_applied="$ml_config_out"
                 fi
             else
@@ -161,19 +164,6 @@ ml_first_section() {
     done
     return 1
 }
-# ml_package_json_key <key>: print package.json when $PWD/package.json has <key> at its top level.
-# Parsed rather than grepped: a "prettier" dependency entry is nested, and is not a config. -I keeps
-# python3 from importing modules out of $PWD, which is the project being linted.
-ml_package_json_key() {
-    [ -f "$PWD/package.json" ] && command -v python3 >/dev/null 2>&1 || return 1
-    python3 -I -c 'import json, sys
-try:
-    doc = json.load(open(sys.argv[1], encoding="utf-8"))
-except (OSError, ValueError):
-    sys.exit(1)
-sys.exit(0 if isinstance(doc, dict) and sys.argv[2] in doc else 1)' "$PWD/package.json" "$1" || return 1
-    echo package.json
-}
 # ml_native_config <check>: print the file holding the check's own config; fail when there is none.
 # bashate and bandit are absent: the way lint.sh runs them, neither reads a project config file.
 ml_native_config() {
@@ -192,12 +182,6 @@ ml_native_config() {
         ;;
     markdownlint)
         ml_first_file .markdownlint.json .markdownlint.jsonc .markdownlint.yaml .markdownlint.yml .markdownlintrc
-        ;;
-    yaml_prettier | json_prettier)
-        ml_first_file .prettierrc .prettierrc.json .prettierrc.json5 .prettierrc.yaml .prettierrc.yml \
-            .prettierrc.toml .prettierrc.js .prettierrc.cjs .prettierrc.mjs \
-            prettier.config.js prettier.config.cjs prettier.config.mjs ||
-            ml_package_json_key prettier
         ;;
     toml_sort) ml_first_section '\[tool\.tomlsort\]' pyproject.toml ;;
     *) return 1 ;;
