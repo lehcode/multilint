@@ -20,6 +20,8 @@ ALL_CHECKS = (
     "mypy",
     "bandit",
     "markdownlint",
+    "yaml_prettier",
+    "json_prettier",
     "toml_sort",
     "security_secrets",
     "security_dangerous_patterns",
@@ -43,8 +45,8 @@ OPTION_VARS = {
 # The built-in markdownlint rule set (MD013 off); markdownlint.rules is overlaid on it.
 MARKDOWNLINT_DEFAULTS = Path(__file__).with_name("ml_markdownlint.json")
 
-warnings: list[str] = []
-assignments: list[str] = []
+warnings = []
+assignments = []
 
 
 def jd(value):

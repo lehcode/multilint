@@ -5,7 +5,6 @@ supported file type reaches a linter and that defects and clean files are handle
 The tests require Docker, which starts an ephemeral container with the lint.sh mounted read-only.
 """
 
-# pylint: disable=redefined-outer-name
 import json as _json
 import os
 import shutil
@@ -96,6 +95,8 @@ _DEFECTIVE_SH = "#!/bin/bash\necho $1\nif [ $x = 1 ]; then echo; fi\n"
 _DEFECTIVE_BASH = _DEFECTIVE_SH
 _DEFECTIVE_PY = "import os,sys\ndef f( x ):\n  return eval(x)\n"
 _DEFECTIVE_MD = "# T\n#Bad heading\ntrailing   \n"
+_DEFECTIVE_YAML = "a:   1\nb:\n    - x\n"
+_DEFECTIVE_JSON = '{"a":1,\n   "b":2}\n'
 _DEFECTIVE_TOML = "b=1\na  =   2\n"
 
 # Clean content: inline, passes every check in the toolchain image
@@ -103,8 +104,8 @@ _CLEAN_SH = '#!/bin/bash\nset -euo pipefail\necho "ok"\n'
 _CLEAN_BASH = _CLEAN_SH
 _CLEAN_PY = '"""Doc."""\n\nVALUE = 1\n'
 _CLEAN_MD = "# Title\n\nText.\n"
-# _CLEAN_YAML/_CLEAN_JSON dropped by strip-prettier-checks: the hook no longer forwards
-# .yaml/.yml/.json edits, so no clean-file fixture for them exists.
+_CLEAN_YAML = "a: 1\n"
+_CLEAN_JSON = '{ "a": 1 }\n'
 _CLEAN_TOML = "a = 1\n"
 
 
@@ -163,6 +164,9 @@ def assert_flagged(result, expected_check):
         pytest.param(".bash", _DEFECTIVE_BASH, "shellcheck", id=".bash"),
         pytest.param(".py", _DEFECTIVE_PY, "flake8", id=".py"),
         pytest.param(".md", _DEFECTIVE_MD, "markdownlint", id=".md"),
+        pytest.param(".yaml", _DEFECTIVE_YAML, "yaml_prettier", id=".yaml"),
+        pytest.param(".yml", _DEFECTIVE_YAML, "yaml_prettier", id=".yml"),
+        pytest.param(".json", _DEFECTIVE_JSON, "json_prettier", id=".json"),
         pytest.param(".toml", _DEFECTIVE_TOML, "toml_sort", id=".toml"),
     ],
 )
@@ -185,6 +189,9 @@ def test_defective_file(suffix, content, expected_check, repo, hook_env):
         pytest.param(".bash", _CLEAN_BASH, id=".bash"),
         pytest.param(".py", _CLEAN_PY, id=".py"),
         pytest.param(".md", _CLEAN_MD, id=".md"),
+        pytest.param(".yaml", _CLEAN_YAML, id=".yaml"),
+        pytest.param(".yml", _CLEAN_YAML, id=".yml"),
+        pytest.param(".json", _CLEAN_JSON, id=".json"),
         pytest.param(".toml", _CLEAN_TOML, id=".toml"),
     ],
 )
@@ -212,7 +219,7 @@ def test_clean_file(suffix, content, repo, hook_env):
 @pytest.mark.parametrize(
     "relative,content,expected_check",
     [
-        pytest.param("sub/.hidden/bad.py", _DEFECTIVE_PY, "flake8", id="dot-dir"),
+        pytest.param("sub/.hidden/bad.yaml", _DEFECTIVE_YAML, "yaml_prettier", id="dot-dir"),
         pytest.param("src/tests/bad.sh", _DEFECTIVE_SH, "shellcheck", id="tests-dir"),
         pytest.param("pkg/test/bad.py", _DEFECTIVE_PY, "flake8", id="test-dir"),
     ],

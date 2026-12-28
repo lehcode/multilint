@@ -1,6 +1,6 @@
 ---
 name: multilint
-description: Runs code quality linting in an ephemeral multilint container, and changes multilint configuration. Checks shell, Python, Markdown and TOML against configured thresholds. Use when asked about lint errors, formatting, code quality or secret scanning, or to change multilint configuration - enable or disable a check (for example gitleaks), set a threshold, set args, set the image, show the configuration.
+description: Runs code quality linting in an ephemeral multilint container, and changes multilint configuration. Checks shell, Python, Markdown, YAML, JSON and TOML against configured thresholds. Use when asked about lint errors, formatting, code quality or secret scanning, or to change multilint configuration - enable or disable a check (for example gitleaks), set a threshold, set args, set the image, show the configuration.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
@@ -41,7 +41,7 @@ not a subdirectory.
 
 Per check, either a flat `"<check>": <threshold>` or an object `"checks.<name>": {"enabled":
 <bool>, "threshold": <int>, "args": [<string>, ...]}`. `checks.<name>.enabled: false` skips that
-check entirely, for any of the 14 checks (including `bash_syntax`, `shellcheck`, `flake8`,
+check entirely, for any of the 16 checks (including `bash_syntax`, `shellcheck`, `flake8`,
 `pylint`, and `markdownlint`). `args` REPLACES that check's built-in policy flags — never its
 harness flags, which are always kept regardless of `args` — and `"args": []` runs the check with
 harness flags only. `gitleaks`, `bandit`, and `mypy` also accept an options object
@@ -59,6 +59,7 @@ harness flags only. `gitleaks`, `bandit`, and `mypy` also accept an options obje
 | `mypy` | `--cache-dir=<mypy.cache_dir>` `--no-error-summary` | `--ignore-missing-imports --follow-imports=silent` |
 | `bandit` | `-q <bandit.severity> -f custom --msg-template ...` | empty — severity is `bandit.severity`, not `args` |
 | `markdownlint` | none | `-c <scripts>/ml_markdownlint.json` (every rule, MD013 off); with `markdownlint.rules`, `-c` a temp file holding those rules merged over that set |
+| `yaml_prettier` / `json_prettier` | `--check --log-level error` | empty |
 | `toml_sort` | `--check` | `--sort-table-keys` |
 | `security_secrets` / `security_dangerous_patterns` | grep pattern | n/a — `args` unsupported |
 | `gitleaks` | `detect`, `--source`/`--no-git --source`, config/depth flags, `--verbose --no-color --no-banner` | empty |
@@ -74,6 +75,7 @@ A linter's own config in `$PWD` wins: the default policy flags and `checks.<name
 | `pylint` | `.pylintrc`, `pylintrc`; `[tool.pylint…]` in `pyproject.toml`; `[pylint…]` in `setup.cfg` or `tox.ini` |
 | `mypy` | `mypy.ini`, `.mypy.ini`; `[tool.mypy]` in `pyproject.toml`; `[mypy]` in `setup.cfg` |
 | `markdownlint` | `.markdownlint.json`, `.markdownlint.jsonc`, `.markdownlint.yaml`, `.markdownlint.yml`, `.markdownlintrc` |
+| `yaml_prettier` / `json_prettier` | `.prettierrc`, `.prettierrc.{json,json5,yaml,yml,toml,js,cjs,mjs}`, `prettier.config.{js,cjs,mjs}`, a `"prettier"` key in `package.json` |
 | `toml_sort` | `[tool.tomlsort]` in `pyproject.toml` |
 | `gitleaks` | `.gitleaks.toml`, passed as `--config`; wins over `gitleaks.config` and the image's config |
 
@@ -167,7 +169,7 @@ reported.
 A failed check also carries `findings` (`[{file, line, rule, message}]`, plus `symbol` for pylint and
 markdownlint; `line`/`rule` are `null` when the tool gives none; capped at 50 with
 `findings_truncated: true`) and `fix`, a one-line hint: for formatters (`black`, `shfmt`,
-`toml_sort`) the exact auto-fix command, otherwise "fix the code"
+`yaml_prettier`, `json_prettier`, `toml_sort`) the exact auto-fix command, otherwise "fix the code"
 plus a docs link per rule for `shellcheck` and `markdownlint`. `summary.rules_violated` lists the
 unique rule IDs across all failed checks. Report the findings and fix hints, not just the check
 names; run a formatter's `fix` command rather than hand-editing. An older image has none of these
@@ -181,7 +183,7 @@ means there were no files of that type, which is genuinely nothing to do.
 
 - When asked about code quality, lint errors, formatting or secrets, run the command above on the
   relevant path and report per check.
-- After edits to `.sh`, `.bash`, `.py`, `.md` or `.toml`, the plugin's
+- After edits to `.sh`, `.bash`, `.py`, `.md`, `.yaml`, `.yml`, `.json` or `.toml`, the plugin's
   PostToolUse hook already lints changed files automatically. Do not duplicate it — use this agent
   for explicit or broader requests.
 - If `docker` is missing or the daemon is unreachable, `--run` exits 1 with the reason: say so and

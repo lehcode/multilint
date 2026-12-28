@@ -447,6 +447,8 @@ ALL_CHECKS = (
     "mypy",
     "bandit",
     "markdownlint",
+    "yaml_prettier",
+    "json_prettier",
     "toml_sort",
     "security_secrets",
     "security_dangerous_patterns",
