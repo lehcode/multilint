@@ -2,6 +2,12 @@
 
 All notable changes to MultiLint. This file follows [Keep a Changelog](https://keepachangelog.com/) and [SemVer](https://semver.org/).
 
+## [0.4.5](https://github.com/lehcode/multilint/compare/v0.4.4...v0.4.5) (2026-12-28)
+
+### Documentation Changes
+
+* **changelog:** point the `0.4.4` entry at the `develop → master` promotion commit ([1989014](https://github.com/lehcode/multilint/commit/198901478af9481acca1de1de687953dcc6bb037))
+
 ## [0.4.4](https://github.com/lehcode/multilint/compare/v0.4.3...v0.4.4) (2026-12-28)
 
 ### Code Refactoring
