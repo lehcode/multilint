@@ -2,6 +2,12 @@
 
 All notable changes to MultiLint. This file follows [Keep a Changelog](https://keepachangelog.com/) and [SemVer](https://semver.org/).
 
+## [0.4.4](https://github.com/lehcode/multilint/compare/v0.4.3...v0.4.4) (2026-12-28)
+
+### Code Refactoring
+
+* **engine:** strip the prettier `yaml_prettier` and `json_prettier` checks: YAML and JSON files are no longer linted, fourteen checks remain, and the image's `node-tools` stage no longer installs prettier ([486562c](https://github.com/lehcode/multilint/commit/486562cb594a4e846fa3865f4e3325e535e19211))
+
 ## [0.4.3](https://github.com/lehcode/multilint/compare/v0.4.2...v0.4.3) (2026-12-25)
 
 ### Documentation Changes
