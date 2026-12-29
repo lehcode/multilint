@@ -301,7 +301,7 @@ Both plugins build their notice from these fields and fall back to the old `✗`
 | `core/` | The engine: `lint.sh` with `ml_*.sh` / `ml_*.py` modules, the hook (`lint_changed.py`, `multilint.sh`) and the config script. Edit here only. |
 | `scripts/`, `claude-plugin/scripts/`, `opencode-plugin/scripts/` | Copies of `core/`, written by `scripts/sync-core.sh`; `scripts/sync-core.sh --check` fails on drift (pre-commit hook). |
 | `.claude-plugin/`, `hooks/`, `agents/` | Claude Code marketplace, plugin manifest, hook and subagent. |
-| `src/`, `dist/`, `index.js` | OpenCode plugin: TypeScript source, esbuild bundle (`npm run build`), V2 directory entry. |
+| `src/`, `dist/`, `index.js` | OpenCode plugin: TypeScript source, esbuild bundle (`npm run build:dist`), V2 directory entry. |
 | `Dockerfile` | Linter toolchain image; it contains no multilint code. |
 
 ### Docker image
