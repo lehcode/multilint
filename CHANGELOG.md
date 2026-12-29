@@ -2,6 +2,13 @@
 
 All notable changes to MultiLint. This file follows [Keep a Changelog](https://keepachangelog.com/) and [SemVer](https://semver.org/).
 
+## [0.4.6](https://github.com/lehcode/multilint/compare/v0.4.5...v0.4.6) (2026-12-29)
+
+
+### Bug Fixes
+
+* **ci:** bump pinned GitHub Actions majors to Node 24 runtime releases ([082656a](https://github.com/lehcode/multilint/commit/082656a6185559bd7da0224acd04482f5dc29492))
+
 ## [0.4.5](https://github.com/lehcode/multilint/compare/v0.4.4...v0.4.5) (2026-12-28)
 
 
