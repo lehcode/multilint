@@ -63,9 +63,12 @@ jobs:
 
       # A published release is a deployment: post to the Deployments API so the
       # repo's /deployments page tracks the version that just went live. Runs
-      # after the publish so a failed publish records nothing.
+      # after the publish so a failed publish records nothing. The gh CLI reads
+      # its token from GH_TOKEN, which Actions does not export, so pass the
+      # run's GITHUB_TOKEN to it here.
       - name: Record deployment
         env:
+          GH_TOKEN: ${{ github.token }}
           DEPLOY_TAG: ${{ github.event.release.tag_name }}
           DEPLOY_SHA: ${{ github.event.release.target_commitish }}
         run: |
