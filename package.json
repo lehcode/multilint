@@ -39,9 +39,9 @@
   "scripts": {
     "build:js": "esbuild src/index.ts --bundle --platform=node --minify --format=esm --external:@opencode/plugin --outfile=dist/index.js",
     "build:types": "tsc -p tsconfig.json",
-    "build": "npm run build:js && npm run build:types",
+    "build:dist": "npm run build:js && npm run build:types",
     "build:watch": "esbuild src/index.ts --bundle --platform=node --format=esm --external:@opencode/plugin --outfile=dist/index.js --watch",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build:dist"
   },
   "dependencies": {},
   "devDependencies": {

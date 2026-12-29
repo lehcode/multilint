@@ -137,4 +137,4 @@ jobs:
       # The npm package is published from this repo, so esbuild or tsc breakage
       # must not reach master where it would fail the release instead.
       - name: Build
-        run: npm run build
+        run: npm run build:dist
