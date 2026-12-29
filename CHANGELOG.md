@@ -2,6 +2,14 @@
 
 All notable changes to MultiLint. This file follows [Keep a Changelog](https://keepachangelog.com/) and [SemVer](https://semver.org/).
 
+## [0.4.7](https://github.com/lehcode/multilint/compare/v0.4.6...v0.4.7) (2026-12-29)
+
+
+### Bug Fixes
+
+* **ci:** give the deployment step the GH_TOKEN the gh CLI needs ([5437bee](https://github.com/lehcode/multilint/commit/5437beee9b96e32d6c583604db11f2555ca9728c))
+* **packaging:** rename the build script so OpenCode can install from Git ([220654c](https://github.com/lehcode/multilint/commit/220654cd93a6903573c3d268af74c30bd8e31d10))
+
 ## [0.4.6](https://github.com/lehcode/multilint/compare/v0.4.5...v0.4.6) (2026-12-29)
 
 
